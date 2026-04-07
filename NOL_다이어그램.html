@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOL 야놀자 Playwright 자동화 테스트 구조 다이어그램</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background: #f0f4f8;
+      color: #1a2233;
+      padding: 32px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a2233;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #6b7a90;
+      margin-bottom: 36px;
+    }
+
+    /* ── Section titles ── */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: #3b5bdb;
+      padding: 5px 14px;
+      border-radius: 6px 6px 0 0;
+      display: inline-block;
+      margin-bottom: 0;
+    }
+
+    /* ── Main layout ── */
+    .diagram-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* ── Boxes ── */
+    .card {
+      border-radius: 10px;
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    /* ── Project structure ── */
+    .project-card {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .project-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 8px;
+    }
+    .file-tree {
+      font-size: 13px;
+      line-height: 2;
+      color: #2d3a4a;
+    }
+    .file-tree .folder { color: #3b5bdb; font-weight: 600; }
+    .file-tree .file-ts  { color: #2b8a3e; }
+    .file-tree .file-cfg { color: #e67700; }
+    .file-tree .file-json { color: #ae3ec9; }
+    .file-tree .indent1 { padding-left: 20px; }
+    .file-tree .indent2 { padding-left: 40px; }
+    .file-tree .indent3 { padding-left: 60px; }
+
+    /* ── POM Hierarchy ── */
+    .pom-section {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .pom-section h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 8px;
+    }
+    .class-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .class-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-width: 180px;
+      flex: 1;
+    }
+    .class-box.base {
+      background: #e7f5ff;
+      border: 2px solid #74c0fc;
+    }
+    .class-box.page {
+      background: #f3f0ff;
+      border: 2px solid #b197fc;
+    }
+    .class-box h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .class-box.base h3 { color: #1971c2; }
+    .class-box.page h3 { color: #6741d9; }
+    .class-box ul {
+      list-style: none;
+      font-size: 12px;
+      color: #495057;
+      line-height: 1.8;
+    }
+    .class-box ul li::before { content: "• "; color: #adb5bd; }
+
+    .inherit-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 13px;
+      color: #868e96;
+      gap: 8px;
+    }
+    .inherit-arrow::before,
+    .inherit-arrow::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #ced4da;
+    }
+
+    /* ── Test cases ── */
+    .tests-section {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .tests-section h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 8px;
+    }
+    .tc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .tc-card {
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .tc-card.tc01 { background: #fff9db; border: 2px solid #ffd43b; }
+    .tc-card.tc02 { background: #fff0f6; border: 2px solid #f783ac; }
+    .tc-card.tc03 { background: #e6fcf5; border: 2px solid #63e6be; }
+    .tc-card h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .tc-card.tc01 h3 { color: #e67700; }
+    .tc-card.tc02 h3 { color: #c2255c; }
+    .tc-card.tc03 h3 { color: #0ca678; }
+    .tc-card p.desc {
+      font-size: 12px;
+      color: #495057;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+    .tc-card ul {
+      list-style: none;
+      font-size: 11.5px;
+      color: #555;
+      line-height: 1.8;
+    }
+    .tc-card ul li::before { content: "✔ "; color: #adb5bd; }
+    .uses-badge {
+      display: inline-block;
+      background: #e9ecef;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      color: #495057;
+      margin-top: 8px;
+    }
+
+    /* ── Flow Diagram ── */
+    .flow-section {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .flow-section h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 8px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .flow-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      min-width: 108px;
+      flex-shrink: 0;
+    }
+    .flow-box.runner  { background: #d0ebff; border: 2px solid #74c0fc; color: #1864ab; }
+    .flow-box.config  { background: #fff3bf; border: 2px solid #ffd43b; color: #5c3d00; }
+    .flow-box.spec    { background: #f3f0ff; border: 2px solid #b197fc; color: #4c2d8c; }
+    .flow-box.page    { background: #ebfbee; border: 2px solid #8ce99a; color: #1a6632; }
+    .flow-box.browser { background: #ffe3e3; border: 2px solid #ff8787; color: #8b1a1a; }
+    .flow-box.report  { background: #fff0f6; border: 2px solid #f783ac; color: #7a1633; }
+    .flow-box small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: inherit;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .arrow {
+      font-size: 20px;
+      color: #ced4da;
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    /* ── Screenshot feature ── */
+    .feature-section {
+      background: #fff;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .feature-section h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 8px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .feat-box {
+      border-radius: 8px;
+      padding: 13px 15px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+    }
+    .feat-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3b5bdb;
+      margin-bottom: 6px;
+    }
+    .feat-box p {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.65;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #adb5bd;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="diagram-wrapper">
+
+  <div>
+    <h1>NOL 야놀자 Playwright 자동화 테스트 — 구조 다이어그램</h1>
+    <p class="subtitle">nol.yanolja.com · Page Object Model 패턴 · TypeScript</p>
+  </div>
+
+  <!-- 1. 프로젝트 폴더 구조 -->
+  <div class="project-card">
+    <h2>① 프로젝트 폴더 구조</h2>
+    <div class="file-tree">
+      <div class="folder">📁 NOL_PlaywrightTests/</div>
+      <div class="indent1 folder">📁 pages/  &nbsp;<span style="color:#868e96;font-weight:400;font-size:12px;">← Page Object 클래스</span></div>
+      <div class="indent2 file-ts">📄 BasePage.ts &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#868e96;font-size:11px;">공통 기반 클래스 (스크린샷·로드 대기)</span></div>
+      <div class="indent2 file-ts">📄 MainPage.ts &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#868e96;font-size:11px;">메인 페이지 — 검색·카테고리 링크</span></div>
+      <div class="indent2 file-ts">📄 SearchResultPage.ts <span style="color:#868e96;font-size:11px;">검색 결과 페이지 — 결과 카드</span></div>
+      <div class="indent2 file-ts">📄 HotelPage.ts &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#868e96;font-size:11px;">호텔 페이지 — 날짜 선택 중심 (인원 조절은 stub)</span></div>
+      <div class="indent1 folder">📁 tests/  &nbsp;<span style="color:#868e96;font-weight:400;font-size:12px;">← 테스트 스펙 파일</span></div>
+      <div class="indent2 file-ts">📄 TC01_search.spec.ts &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#868e96;font-size:11px;">통합 검색 기능 검증 (2개 케이스)</span></div>
+      <div class="indent2 file-ts">📄 TC02_hotel_filter.spec.ts <span style="color:#868e96;font-size:11px;">날짜 필터 적용 검증 (3개 케이스)</span></div>
+      <div class="indent2 file-ts">📄 TC03_navigation.spec.ts &nbsp;<span style="color:#868e96;font-size:11px;">카테고리 네비게이션 검증 (5개 케이스)</span></div>
+      <div class="indent1 file-cfg">📄 playwright.config.ts &nbsp;<span style="color:#868e96;font-size:11px;">브라우저·리포트 설정</span></div>
+      <div class="indent1 file-json">📄 package.json &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#868e96;font-size:11px;">의존성 (@playwright/test)</span></div>
+    </div>
+  </div>
+
+  <!-- 2. 클래스 상속 구조 -->
+  <div class="pom-section">
+    <h2>② Page Object Model (POM) 클래스 구조</h2>
+    <div style="display:flex; justify-content:center; margin-bottom:10px;">
+      <div class="class-box base" style="max-width:320px;">
+        <h3>BasePage &nbsp;<span style="font-size:11px;font-weight:400;">(공통 기반)</span></h3>
+        <ul>
+          <li>page: Page — Playwright 페이지 인스턴스 보유</li>
+          <li>waitForPageLoad() — load 이벤트 + 500ms 대기</li>
+          <li>captureScreenshot() — pass/fail 스크린샷 저장 &amp; HTML 리포트 첨부</li>
+        </ul>
+      </div>
+    </div>
+    <div class="inherit-arrow">상속 (extends)</div>
+    <div class="class-row">
+      <div class="class-box page">
+        <h3>MainPage</h3>
+        <ul>
+          <li>URL: nol.yanolja.com/</li>
+          <li>searchInput — 검색 입력창</li>
+          <li>hotelCategoryLink 외 5개 카테고리</li>
+          <li>goto() / searchFor() / clickHotelCategory() 등</li>
+        </ul>
+      </div>
+      <div class="class-box page">
+        <h3>SearchResultPage</h3>
+        <ul>
+          <li>대표 URL: /search?tab=place</li>
+          <li>resultItems — 결과 카드 목록</li>
+          <li>emptyMessage — 결과 없음 메시지</li>
+          <li>getResultCount() / hasResults() / waitForResults()</li>
+        </ul>
+      </div>
+      <div class="class-box page">
+        <h3>HotelPage</h3>
+        <ul>
+          <li>URL: /discovery/…?type=hotel</li>
+          <li>datePickerTrigger — 날짜 선택 버튼</li>
+          <li>calendarDayButtons — 캘린더 날짜 셀</li>
+          <li>selectDates() / clickSearch()</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 테스트 케이스 -->
+  <div class="tests-section">
+    <h2>③ 테스트 케이스 목록 &amp; 검증 항목</h2>
+    <div class="tc-grid">
+
+      <div class="tc-card tc01">
+        <h3>TC01 — 통합 검색 기능 검증</h3>
+        <p class="desc">메인 페이지 검색창에 키워드 입력 후<br>결과 페이지로 정상 이동하는지 확인</p>
+        <ul>
+          <li>TC01-001 : "제주" 검색 → URL /search 포함 + 결과 1개↑</li>
+          <li>TC01-002 : 빈 검색어 → 에러 페이지 미노출</li>
+        </ul>
+        <div>
+          <span class="uses-badge">MainPage</span>
+          <span class="uses-badge">SearchResultPage</span>
+        </div>
+      </div>
+
+      <div class="tc-card tc02">
+        <h3>TC02 — 호텔 날짜 필터 검증</h3>
+        <p class="desc">호텔/리조트 카테고리 진입 후 날짜 변경<br>및 적용 결과를 검증</p>
+        <ul>
+          <li>TC02-001 : 호텔 카테고리 URL 진입 확인</li>
+          <li>TC02-002 : 날짜 선택기 열림 &amp; 날짜 셀 28개↑</li>
+          <li>TC02-003 : 날짜 선택 후 버튼 텍스트 업데이트</li>
+        </ul>
+        <div>
+          <span class="uses-badge">MainPage</span>
+          <span class="uses-badge">HotelPage</span>
+        </div>
+      </div>
+
+      <div class="tc-card tc03">
+        <h3>TC03 — 카테고리 네비게이션 검증</h3>
+        <p class="desc">상단 카테고리 클릭 시 올바른 URL로<br>이동하는지 데이터 드리븐 방식으로 확인</p>
+        <ul>
+          <li>NOL 티켓 / 호텔·리조트 / 국내레저 / 해외숙소</li>
+          <li>각 카테고리 → sub-home/… URL 일치</li>
+          <li>TC03-BACK : 뒤로가기 후 메인 복귀 확인</li>
+        </ul>
+        <div>
+          <span class="uses-badge">MainPage</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. 테스트 실행 흐름 -->
+  <div class="flow-section">
+    <h2>④ 테스트 실행 흐름</h2>
+    <div class="flow-row">
+      <div class="flow-box runner">
+        npx playwright test
+        <small>명령어 실행</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box config">
+        playwright.config.ts
+        <small>브라우저·설정 로드</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box spec">
+        spec 파일<br>(TC01·TC02·TC03)
+        <small>테스트 케이스 순서 결정</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box page">
+        Page Objects<br>(pages/*.ts)
+        <small>액션·검증 메서드 호출</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box browser">
+        Chromium<br>(헤디드)
+        <small>브라우저 화면 표시</small>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box report">
+        HTML 리포트<br>+ 스크린샷
+        <small>test-results/</small>
+      </div>
+    </div>
+    <div style="margin-top:14px; font-size:12px; color:#868e96; padding-left:4px;">
+      ※ afterEach 훅에서 <strong>captureScreenshot()</strong> 자동 호출 → pass·fail 모두 스크린샷 저장
+    </div>
+  </div>
+
+  <!-- 5. 주요 설계 특징 -->
+  <div class="feature-section">
+    <h2>⑤ 주요 설계 특징</h2>
+    <div class="feature-grid">
+      <div class="feat-box">
+        <h4>Page Object Model (POM)</h4>
+        <p>UI 요소(Locator)와 조작 로직을 Page 클래스로 캡슐화하여 중복을 제거하고 유지보수를 쉽게 함</p>
+      </div>
+      <div class="feat-box">
+        <h4>BasePage 공통 추상화</h4>
+        <p>waitForPageLoad · captureScreenshot 등 반복 코드를 BasePage에 집중시켜 각 Page 클래스를 간결하게 유지</p>
+      </div>
+      <div class="feat-box">
+        <h4>데이터 드리븐 테스트</h4>
+        <p>TC03에서 카테고리 배열(CATEGORIES)을 순회하며 for 루프로 독립 테스트를 자동 생성 — 케이스 추가가 용이</p>
+      </div>
+      <div class="feat-box">
+        <h4>자동 스크린샷</h4>
+        <p>afterEach 훅에서 항상 스크린샷 저장. 파일명에 pass/fail 상태와 타임스탬프 포함 → 디버깅 편의성↑</p>
+      </div>
+      <div class="feat-box">
+        <h4>SPA 대응 전략</h4>
+        <p>Next.js 기반 NOL 특성을 고려해 networkidle 대신 load + waitForTimeout 사용. 해시화된 클래스명은 OR 패턴 셀렉터로 대응</p>
+      </div>
+      <div class="feat-box">
+        <h4>Fallback 셀렉터</h4>
+        <p>HotelPage 캘린더 날짜 클릭 시 aria-label → 텍스트 → role 순서로 복수 전략 시도하여 DOM 변경에 강건하게 대응</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">NOL 야놀자 Playwright 자동화 테스트 과제 · 2026</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "nol-playwright-tests",
+  "version": "1.0.0",
+  "description": "NOL (야놀자) UI 테스트 자동화 - Playwright + TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report test-results/html-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "typescript": "^5.4.5"
+  }
+}
